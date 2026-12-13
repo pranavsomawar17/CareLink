@@ -22,7 +22,7 @@ Delivered in **3 vertical milestones** preceded by **Phase 0 (Specs & Architectu
 - [x] Configure validated environment schema (`src/lib/env.ts`) and `.env.example`.
 - [x] Set up Supabase SSR & browser clients and `middleware.ts` session refresh.
 - [x] Build mobile-first responsive shell (`/org/[slug]/...`) with workspace switcher, accessible navigation, and connection status indicator.
-- [x] Set up Vitest and Playwright test configs.
+- [x] Set up Vitest, Playwright configs, and GitHub Actions CI/CD workflows (`.github/workflows/ci.yml`, `.github/workflows/deploy.yml`).
 
 ### 1.2 Auth, Organizations & Capability RBAC
 - [x] Implement Milestone 1 SQL migrations (`profiles`, `organizations`, `organization_memberships`, `organization_invitations`, `audit_logs`, RLS helper functions, `create_organization_with_owner` & `accept_organization_invitation` RPCs).

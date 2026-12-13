@@ -128,6 +128,11 @@ tests/
   integration/          # Server Actions & real-Postgres RLS cross-tenant isolation tests
   e2e/                  # Playwright critical user flows
 
+.github/
+  workflows/
+    ci.yml              # Typecheck, lint, unit tests, Supabase RLS tests & Playwright E2E
+    deploy.yml          # Optional Vercel prebuilt production deploy (gated by ENABLE_VERCEL_DEPLOY)
+
 docs/
   architecture.md       # System design, URL tenancy, RPCs, offline & jobs
   database-schema.md    # Tables, relationships, indexes, and RPC contracts
