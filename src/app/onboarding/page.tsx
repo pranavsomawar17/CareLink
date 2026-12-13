@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { Alert } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CreateOrganizationForm } from '@/features/organizations/components/create-org-form';
 import { getUserOrganizations } from '@/features/organizations/queries';
@@ -12,15 +13,20 @@ export const metadata = {
   title: 'Organization onboarding',
 };
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   if (!isSupabaseConfigured()) {
     redirect('/');
   }
 
   const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [{ data: { user } }, { error: errorParam }] = await Promise.all([
+    supabase.auth.getUser(),
+    searchParams,
+  ]);
 
   if (!user) {
     redirect('/sign-in?next=/onboarding');
@@ -31,6 +37,11 @@ export default async function OnboardingPage() {
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-xl flex-col justify-center px-4 py-10">
       <div className="space-y-6">
+        {errorParam === 'forbidden' ? (
+          <Alert variant="error">
+            You do not have permission to open that workspace page.
+          </Alert>
+        ) : null}
         {existingOrgs.length > 0 ? (
           <Card>
             <CardHeader>

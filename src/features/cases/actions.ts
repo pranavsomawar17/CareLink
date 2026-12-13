@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { actionFailure, actionSuccess, type ActionResult } from '@/lib/action-result';
 import { recordAuditEvent } from '@/lib/audit/log-audit';
 import { authorizeOrgAction } from '@/lib/org/resolve-org-context';
+import type { Database } from '@/types/database';
 import {
   addCaseNoteSchema,
   closeCaseSchema,
@@ -94,12 +95,7 @@ export async function updateCaseAction(
     return actionFailure('Invalid case update.');
   }
 
-  const updatePayload: {
-    status: 'new' | 'assessment' | 'active' | 'waiting' | 'resolved';
-    priority: 'low' | 'medium' | 'high' | 'urgent';
-    version: number;
-    assigned_worker_id?: string | null;
-  } = {
+  const updatePayload: Database['public']['Tables']['cases']['Update'] = {
     status: parsed.data.status,
     priority: parsed.data.priority,
     version: parsed.data.expectedVersion + 1,

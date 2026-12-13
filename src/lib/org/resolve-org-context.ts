@@ -124,7 +124,13 @@ export async function resolveOrgContext(
   }
 
   if (requiredCapability && !hasCapability(result.ctx.capabilities, requiredCapability)) {
-    redirect(`/org/${slug}/dashboard?error=forbidden`);
+    if (
+      requiredCapability !== 'reports:read' &&
+      hasCapability(result.ctx.capabilities, 'reports:read')
+    ) {
+      redirect(`/org/${slug}/dashboard?error=forbidden`);
+    }
+    redirect('/onboarding?error=forbidden');
   }
 
   return result.ctx;
