@@ -72,6 +72,20 @@ describe('Zod domain schemas', () => {
         birthYear: 1850,
       }).success,
     ).toBe(false);
+
+    expect(
+      createPersonSchema.safeParse({
+        fullName: 'Amina Hassan',
+        assignedWorkerId: '11111111-1111-4111-8111-111111111111',
+      }).success,
+    ).toBe(true);
+
+    expect(
+      createPersonSchema.safeParse({
+        fullName: 'Amina Hassan',
+        assignedWorkerId: 'not-a-uuid',
+      }).success,
+    ).toBe(false);
   });
 
   it('enforces a closure reason when closing a case', () => {

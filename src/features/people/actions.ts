@@ -31,12 +31,29 @@ export async function createPersonAction(
     generalArea: formData.get('generalArea') || '',
     birthYear: formData.get('birthYear') ?? '',
     gender: formData.get('gender') || undefined,
+    assignedWorkerId: formData.get('assignedWorkerId') || '',
     notes: formData.get('notes') || undefined,
     confirmDuplicate: formData.get('confirmDuplicate') === 'true',
   });
 
   if (!parsed.success) {
     return actionFailure('Please check the person details.', parsed.error.flatten().fieldErrors);
+  }
+
+  let assignedWorkerId = auth.ctx.user.id;
+  if (parsed.data.assignedWorkerId && auth.ctx.capabilities.has('cases:assign')) {
+    const { data: targetMember } = await auth.supabase
+      .from('organization_memberships')
+      .select('user_id')
+      .eq('organization_id', auth.ctx.organization.id)
+      .eq('user_id', parsed.data.assignedWorkerId)
+      .eq('status', 'active')
+      .maybeSingle();
+
+    if (!targetMember) {
+      return actionFailure('Selected worker is not an active member of this organization.');
+    }
+    assignedWorkerId = targetMember.user_id;
   }
 
   // Potential duplicate warning check unless confirmed
@@ -87,7 +104,7 @@ export async function createPersonAction(
       birth_year: parsed.data.birthYear,
       gender: parsed.data.gender ?? null,
       notes: parsed.data.notes ?? null,
-      assigned_worker_id: auth.ctx.user.id,
+      assigned_worker_id: assignedWorkerId,
       created_by: auth.ctx.user.id,
     })
     .select('id, person_code')

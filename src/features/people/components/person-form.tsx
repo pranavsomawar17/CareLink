@@ -6,10 +6,17 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { createPersonAction } from '@/features/people/actions';
 
-export function PersonCreateForm({ slug }: { slug: string }) {
+interface PersonCreateFormProps {
+  slug: string;
+  workers: Array<{ user_id: string; full_name: string; email: string }>;
+  canAssign: boolean;
+}
+
+export function PersonCreateForm({ slug, workers, canAssign }: PersonCreateFormProps) {
   const boundAction = createPersonAction.bind(null, slug);
   const [state, action, pending] = useActionState(boundAction, null);
 
@@ -85,6 +92,19 @@ export function PersonCreateForm({ slug }: { slug: string }) {
           <Input id="gender" name="gender" />
         </FormField>
       </div>
+
+      {canAssign ? (
+        <FormField id="assignedWorkerId" label="Assigned worker">
+          <Select id="assignedWorkerId" name="assignedWorkerId" defaultValue="">
+            <option value="">Assign to me</option>
+            {workers.map((w) => (
+              <option key={w.user_id} value={w.user_id}>
+                {w.full_name || w.email}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+      ) : null}
 
       <FormField id="notes" label="Notes">
         <Textarea id="notes" name="notes" placeholder="Relevant service delivery notes" />

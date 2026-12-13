@@ -13,6 +13,7 @@ export const createPersonSchema = z.object({
   generalArea: z.string().trim().max(120).default(''),
   birthYear: optionalYear,
   gender: z.string().trim().max(40).optional(),
+  assignedWorkerId: z.string().uuid().optional().or(z.literal('')),
   notes: z.string().trim().max(2000).optional(),
   confirmDuplicate: z.boolean().default(false),
 });

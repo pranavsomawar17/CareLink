@@ -15,11 +15,11 @@ Build AidBridge as a production-oriented multi-tenant community assistance platf
 7. Never use frontend-only authorization.
 8. Never hardcode production dashboard statistics.
 9. Use Zod for input validation on every server mutation and offline sync replay.
-10. Use reusable UI components (`shadcn/ui` + shared feature components).
+10. Use reusable UI components (`src/components/ui/` + shared feature components).
 11. Support mobile devices first.
 12. Design for poor connectivity (lean RSC payloads, local form-draft recovery, and targeted offline field queue).
 13. Record important operations in append-only audit logs.
-14. Use database migrations for schema changes and PostgreSQL RPCs for multi-table atomic transactions.
+14. Use database migrations (`supabase/migrations/`) for schema changes and PostgreSQL RPCs for multi-table atomic transactions.
 15. Never expose service-role credentials.
 16. Keep private documents in private storage served only via short-lived signed URLs.
 17. Avoid unnecessary collection of personal information and never expose exact household addresses on maps.
@@ -27,18 +27,14 @@ Build AidBridge as a production-oriented multi-tenant community assistance platf
 
 ## Before Implementing a Feature
 
-1. Read `features.md`.
-2. Read `tech-stack.md`.
-3. Read `docs/architecture.md`.
-4. Read `docs/database-schema.md`.
-5. Read `docs/security.md`.
-6. Read the corresponding workflow in `workflow.md`.
-7. Define database requirements and migrations.
-8. Define capability & RLS authorization requirements.
-9. Implement Server Actions / PostgreSQL RPCs with Zod validation and audit logging.
-10. Implement responsive frontend UI with loading and error states.
-11. Add tests (including RLS/permission checks).
-12. Update `todo.md`.
+1. Read `README.md` for current scope and structure.
+2. Inspect `supabase/migrations/` and `src/types/database.ts` for schema and RLS helpers.
+3. Inspect `src/lib/rbac/presets.ts` and `src/lib/org/resolve-org-context.ts` for authorization boundaries.
+4. Define database requirements and migrations.
+5. Define capability & RLS authorization requirements.
+6. Implement Server Actions / PostgreSQL RPCs with Zod validation and audit logging.
+7. Implement responsive frontend UI with loading and error states.
+8. Add unit, RLS integration, and E2E tests.
 
 ## Completion Requirements
 

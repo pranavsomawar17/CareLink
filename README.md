@@ -1,47 +1,40 @@
-# AidBridge
+# AidBridge (CareLink)
 
-### Community Assistance, Case Management & Resource Coordination Platform
+**Multi-Tenant Community Assistance, Case Management & Resource Coordination Platform**
 
-AidBridge is a multi-organization community assistance management platform designed for NGOs, community organizations, food banks, shelters, and other resource-limited organizations.
+AidBridge is a multi-organization community assistance platform built for NGOs, food banks, shelters, and community relief teams. It brings multi-tenant workspaces, beneficiary/household tracking, case management, tasks, and immutable audit trails into one mobile-first web application backed by Supabase PostgreSQL and Row Level Security.
 
-It replaces fragmented workflows involving paper forms, spreadsheets, messaging applications, phone calls, and separate administrative systems.
+---
 
-The platform brings people management, household records, case management, configurable programs, volunteers, inventory, referrals, resources, and reporting into one secure workspace.
+## Implemented Features (Milestone 1)
 
-## Vision
+- **Authentication & Accounts:** Email/password registration, sign-in, password reset, email verification callback, and account deactivation checks (`/sign-up`, `/sign-in`, `/forgot-password`, `/reset-password`, `/auth/callback`).
+- **URL-Scoped Multi-Organization Workspaces:** Onboarding (`/onboarding`), workspace switcher (`/org/[slug]/...`), staff email token invitations (`/invite/[token]`), and member management (`/org/[slug]/settings`).
+- **Capability-Based RBAC + PostgreSQL RLS:** 7 role presets (`Owner`, `Administrator`, `Case Worker`, `Field Worker`, `Volunteer Coordinator`, `Inventory Manager`, `Viewer`) backed by non-recursive `SECURITY DEFINER` RLS helpers (`is_active_org_member`, `has_org_capability`).
+- **People Management (`/org/[slug]/people`):** Deterministic org-scoped codes (`PER-00001`), search, fuzzy duplicate-person warnings, optional worker assignment during registration, and record archival.
+- **Household Management (`/org/[slug]/households`):** Deterministic codes (`HH-00001`), member relationships, approximate coordinates rounded to 2 decimal places (`~1.1 km`) for map privacy, and `people:read_pii`-gated exact addresses.
+- **Cases & Tasks (`/org/[slug]/cases`, `/org/[slug]/tasks`):** Case creation, status workflow (`new`, `assessment`, `active`, `waiting`, `resolved`, `closed`), priorities, worker assignment, internal notes, overdue task tracking, and atomic `close_case_with_audit` / `reopen_case_with_audit` PostgreSQL RPCs.
+- **Live Dashboard & Audit Log (`/org/[slug]/dashboard`, `/org/[slug]/audit`):** Real-time PostgreSQL aggregations (zero hardcoded stats) and append-only `audit_logs` protected by database triggers.
+- **CI/CD Pipelines:** Automated TypeScript, ESLint, Vitest unit tests, local Supabase RLS isolation tests, Playwright smoke tests (`.github/workflows/ci.yml`), and gated Vercel production deployment (`.github/workflows/deploy.yml`).
 
-Make community assistance easier to coordinate, easier to track, and more accessible to organizations with limited resources.
+---
 
-## Core Features
+## Planned Roadmap (Not Yet Built)
 
-- Multi-organization workspaces with URL-scoped routing (`/org/[slug]/...`).
-- Secure authentication and email verification.
-- Capability-based RBAC with 7 role presets (`Owner`, `Administrator`, `Case Worker`, `Field Worker`, `Volunteer Coordinator`, `Inventory Manager`, `Viewer`).
-- People and household records with approximate-location mapping.
-- Case management with timelines, tasks, and appointments.
-- Configurable programs with declarative custom fields.
-- Coordinator-managed volunteer records, shifts, and attendance.
-- Atomic append-only inventory ledger and distributions.
-- Organization-scoped resource directory and referral tracking.
-- Private document storage with short-lived signed URLs.
-- In-app notifications and optional email reminders.
-- Real database-backed reporting and formula-safe CSV exports.
-- Low-bandwidth-first UX with targeted offline field queue.
+- **Milestone 2:** Configurable programs with dynamic schemas, atomic inventory ledger & distributions, organization-scoped resource directory & referrals, private document uploads via signed URLs, and coordinator-managed volunteer shifts & attendance.
+- **Milestone 3:** Reporting & Recharts visualizations, formula-safe CSV exports, MapLibre geographic coordination, Resend email reminders & in-app notifications, and targeted offline field support (Dexie.js + Serwist PWA).
 
-## Technology
+---
 
-- Next.js (App Router) & TypeScript (`strict`)
-- Tailwind CSS, `shadcn/ui`, and `lucide-react`
-- Zod & React Hook Form
-- Supabase (PostgreSQL, Auth, Row Level Security, Storage, RPCs)
-- TanStack Query (client read cache)
-- Dexie.js & Serwist (scoped offline field cache/queue & static shell PWA)
-- MapLibre GL JS (OSM-compatible vector maps with zero-tile fallback)
-- Recharts
-- Resend (transactional email)
-- Vitest & Playwright (with local Supabase for real-Postgres RLS tests)
+## Technology Stack (Installed)
 
-See [tech-stack.md](./tech-stack.md).
+- **Framework & Language:** Next.js 15 (App Router), React 19, TypeScript (`strict: true`)
+- **Styling & UI:** Tailwind CSS v4, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`
+- **Validation:** Zod
+- **Backend & Database:** Supabase (`@supabase/supabase-js`, `@supabase/ssr`), PostgreSQL, Row Level Security, PL/pgSQL RPCs
+- **Testing & Quality:** Vitest, Playwright, ESLint (`eslint-config-next`)
+
+---
 
 ## Getting Started
 
@@ -49,12 +42,13 @@ See [tech-stack.md](./tech-stack.md).
 
 - Node.js LTS (`>= 20`)
 - npm
-- Docker (for local Supabase PostgreSQL & RLS test suite)
-- Supabase project (local via Supabase CLI or hosted)
+- A Supabase project (hosted or local via Supabase CLI + Docker)
 
-### 1. Install dependencies
+### 1. Clone and install dependencies
 
 ```bash
+git clone https://github.com/pranavsomawar17/CareLink.git
+cd CareLink
 npm install
 ```
 
@@ -62,25 +56,23 @@ npm install
 
 Copy `.env.example` to `.env.local`:
 
-```env
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-
-RESEND_API_KEY=your_resend_api_key
-NEXT_PUBLIC_MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty
-CRON_SECRET=your_random_cron_secret
+```bash
+cp .env.example .env.local
 ```
 
-Never commit `.env.local` or expose `SUPABASE_SERVICE_ROLE_KEY` to client code.
+Set your Supabase credentials in `.env.local`:
 
-### 3. Configure Supabase & run migrations
+```env
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
 
-- Start local Supabase (`npx supabase start`) or link a hosted project.
-- Apply migrations in `supabase/migrations/`.
-- Generate TypeScript types (`npm run db:types`) if schema changes.
+Never commit `.env.local` or expose `SUPABASE_SERVICE_ROLE_KEY` in client code.
+
+### 3. Apply database migrations
+
+Run the ordered SQL migrations in `supabase/migrations/` (`00001` through `00004`) via Supabase SQL Editor or `supabase db push` / `supabase start`.
 
 ### 4. Start development
 
@@ -90,107 +82,50 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+---
+
+## Scripts & Verification
+
+```bash
+npm run typecheck    # TypeScript check (tsc --noEmit)
+npm run lint         # ESLint check
+npm test             # Vitest unit tests (tests/unit/)
+npm run build        # Production Next.js build
+npm run test:e2e     # Playwright smoke tests (tests/e2e/)
+```
+
+To run the real-Postgres cross-tenant RLS isolation suite against a running Supabase instance:
+
+```bash
+TEST_SUPABASE_URL=... \
+TEST_SUPABASE_ANON_KEY=... \
+TEST_SUPABASE_SERVICE_ROLE_KEY=... \
+npm run test:rls
+```
+
+---
+
 ## Project Structure
 
 ```text
 src/
-  app/                  # Next.js App Router pages, layouts, and API route handlers
-    (auth)/             # Sign-in, sign-up, verify, reset password, invite acceptance
-    org/[slug]/         # URL-scoped multi-tenant workspace
+  app/                  # Next.js App Router pages, auth routes, and /org/[slug]/ workspace
   components/
-    ui/                 # Reusable shadcn/ui primitives
-    layout/             # Responsive app shell, org switcher, offline banner
-  features/             # Self-contained domain modules (schemas, actions, queries, components, types)
-    auth/
-    organizations/
-    people/
-    households/
-    cases/
-    programs/
-    volunteers/
-    inventory/
-    resources/
-    referrals/
-    tasks/
-    documents/
-    notifications/
-    reports/
-    audit/
-  lib/                  # Cross-cutting infrastructure (supabase, rbac, env, audit, offline, csv)
-  types/                # Shared database & app-level types
+    ui/                 # Accessible reusable UI primitives
+    layout/             # Responsive workspace shell, org switcher, network status badge
+  features/             # Domain modules (auth, organizations, people, households, cases, tasks, dashboard, audit)
+  lib/                  # Supabase clients, env validation, RBAC presets, org context resolver, audit helper
+  types/                # Strict Supabase Database types
 
 supabase/
-  migrations/           # Ordered PostgreSQL schema, RLS, and RPC migrations
-  seed.sql              # Optional local development seed
+  config.toml           # Local Supabase CLI configuration
+  migrations/           # Ordered PostgreSQL schema, RLS policies, grants, and RPC migrations
 
 tests/
-  unit/                 # Zod schemas, permission helpers, CSV/offline utilities
-  integration/          # Server Actions & real-Postgres RLS cross-tenant isolation tests
-  e2e/                  # Playwright critical user flows
+  unit/                 # Vitest unit tests (RBAC, Zod schemas, env validation, utilities)
+  integration/          # Real-Postgres cross-organization RLS isolation tests
+  e2e/                  # Playwright smoke tests
 
 .github/
-  workflows/
-    ci.yml              # Typecheck, lint, unit tests, Supabase RLS tests & Playwright E2E
-    deploy.yml          # Optional Vercel prebuilt production deploy (gated by ENABLE_VERCEL_DEPLOY)
-
-docs/
-  architecture.md       # System design, URL tenancy, RPCs, offline & jobs
-  database-schema.md    # Tables, relationships, indexes, and RPC contracts
-  security.md           # Threat model, RBAC matrix, RLS policies, storage & privacy
+  workflows/            # CI (ci.yml) and gated Vercel deploy (deploy.yml)
 ```
-
-## Multi-Tenant Security
-
-Each organization has its own isolated workspace accessed via `/org/[slug]/...`.
-
-Every organization-owned database record carries `organization_id`, and access is enforced on every request through:
-
-- Server-side membership and capability resolution (`resolveOrgContext`).
-- PostgreSQL Row Level Security backed by non-recursive `SECURITY DEFINER` helpers.
-- Zod validation on all Server Actions and sync endpoints.
-- Private Supabase Storage buckets served through server-authorized signed URLs.
-
-Never rely on frontend filtering or client-supplied organization IDs as a security boundary.
-
-## Offline & Low-Bandwidth Support
-
-AidBridge optimizes first for unreliable, low-bandwidth connections (compact RSC pages, optimistic UI, local form draft recovery). Targeted offline support includes:
-
-- Cached static application shell (Serwist) — never caching authenticated HTML/PII in the Service Worker.
-- Scoped Dexie.js IndexedDB store partitioned by `(userId, organizationId)` and wiped on sign-out or org revocation.
-- Read cache for assigned cases, tasks, and resource listings.
-- Targeted offline write queue for **intake drafts, case notes, task updates, and volunteer attendance** with optimistic conflict detection (`version` checks) and server re-authorization on sync.
-
-## Development Roadmap
-
-See [todo.md](./todo.md).
-
-## Documentation
-
-| Document | Description |
-|---|---|
-| [features.md](./features.md) | Product capabilities and role presets |
-| [tech-stack.md](./tech-stack.md) | Technology choices and rationale |
-| [todo.md](./todo.md) | 3-milestone implementation roadmap |
-| [workflow.md](./workflow.md) | End-to-end business workflows |
-| [docs/architecture.md](./docs/architecture.md) | System architecture, tenancy, RPCs & offline design |
-| [docs/database-schema.md](./docs/database-schema.md) | Relational schema, indexes, and Postgres RPCs |
-| [docs/security.md](./docs/security.md) | RBAC matrix, RLS design, storage & privacy controls |
-
-## Quality Standards
-
-- No hardcoded dashboard statistics.
-- No mock authentication in production.
-- No frontend-only authorization.
-- No cross-organization data exposure.
-- No public storage for private documents.
-- No silent loss of offline changes.
-- All critical operations persist in PostgreSQL with audit logs.
-
-## License
-
-Choose an appropriate open-source or proprietary license before distribution.
-
-## Mission
-
-Technology should make community assistance more organized, accountable, and accessible — without making the work harder for the people providing it.
