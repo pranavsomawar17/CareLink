@@ -36,7 +36,10 @@ const loadOrgContext = cache(async (slug: string): Promise<OrgLookupResult> => {
     return { status: 'unauthenticated' };
   }
 
-  const [{ data: profile }, { data: org }] = await Promise.all([
+  const [
+    { data: profile, error: profileError },
+    { data: org, error: orgError },
+  ] = await Promise.all([
     supabase
       .from('profiles')
       .select('id, email, full_name, is_active')
@@ -50,6 +53,16 @@ const loadOrgContext = cache(async (slug: string): Promise<OrgLookupResult> => {
       .maybeSingle(),
   ]);
 
+  if (profileError) {
+    console.error('[resolveOrgContext] profile query error:', profileError.message);
+    throw new Error(`Failed to verify user profile: ${profileError.message}`);
+  }
+
+  if (orgError) {
+    console.error('[resolveOrgContext] organization query error:', orgError.message);
+    throw new Error(`Failed to load organization: ${orgError.message}`);
+  }
+
   if (!profile || !profile.is_active) {
     return { status: 'inactive_profile' };
   }
@@ -58,13 +71,18 @@ const loadOrgContext = cache(async (slug: string): Promise<OrgLookupResult> => {
     return { status: 'not_found' };
   }
 
-  const { data: membership } = await supabase
+  const { data: membership, error: membershipError } = await supabase
     .from('organization_memberships')
     .select('*')
     .eq('organization_id', org.id)
     .eq('user_id', user.id)
     .eq('status', 'active')
     .maybeSingle();
+
+  if (membershipError) {
+    console.error('[resolveOrgContext] membership query error:', membershipError.message);
+    throw new Error(`Failed to verify organization membership: ${membershipError.message}`);
+  }
 
   if (!membership) {
     return { status: 'not_found' };
