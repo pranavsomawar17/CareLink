@@ -129,3 +129,16 @@ tests/
 .github/
   workflows/            # CI (ci.yml) and gated Vercel deploy (deploy.yml)
 ```
+
+---
+
+## Deployment (Vercel Demo Workflow)
+
+Production deployment is configured in [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) (using `vercel pull` → `vercel build --prod` → `vercel deploy --prebuilt --prod`) and gated so CI remains green until credentials are added:
+
+1. Create/link a Vercel project for this repository and set these environment variables in Vercel:
+   - `NEXT_PUBLIC_APP_URL` (`https://<your-project>.vercel.app`)
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+2. Add `<your-vercel-url>/auth/callback` to **Supabase → Authentication → URL Configuration → Redirect URLs**.
+3. In GitHub (**Settings → Secrets and variables → Actions**), add secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`, then set variable `ENABLE_VERCEL_DEPLOY=true` (or trigger manually via **Actions → Deploy to Vercel → Run workflow**).
