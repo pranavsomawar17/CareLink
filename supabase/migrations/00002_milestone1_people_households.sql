@@ -1,4 +1,5 @@
 -- AidBridge Milestone 1: Households, People, and Household Members
+SET search_path = public, extensions;
 
 CREATE TABLE public.households (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
