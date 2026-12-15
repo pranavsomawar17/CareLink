@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  escapeLikePattern,
   roundApproximateCoord,
   sanitizeCsvCell,
   sanitizePostgrestSearch,
@@ -27,5 +28,9 @@ describe('Utility helpers', () => {
 
   it('strips PostgREST filter syntax characters from search queries', () => {
     expect(sanitizePostgrestSearch('Amina,phone.eq.123()')).toBe('Amina phone.eq.123');
+  });
+
+  it('escapes SQL LIKE wildcards for safe partial ilike matching', () => {
+    expect(escapeLikePattern('100%_test\\name')).toBe('100\\%\\_test\\\\name');
   });
 });

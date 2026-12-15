@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { actionFailure, actionSuccess, type ActionResult } from '@/lib/action-result';
 import { recordAuditEvent } from '@/lib/audit/log-audit';
 import { authorizeOrgAction } from '@/lib/org/resolve-org-context';
+import { escapeLikePattern } from '@/lib/utils';
 import { createPersonSchema } from '@/features/people/schemas';
 
 export async function createPersonAction(
@@ -64,7 +65,7 @@ export async function createPersonAction(
         .select('id, person_code, full_name, phone')
         .eq('organization_id', auth.ctx.organization.id)
         .is('archived_at', null)
-        .ilike('full_name', parsed.data.fullName)
+        .ilike('full_name', `%${escapeLikePattern(parsed.data.fullName)}%`)
         .limit(5),
       parsed.data.phone
         ? auth.supabase

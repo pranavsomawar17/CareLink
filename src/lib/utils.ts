@@ -63,3 +63,10 @@ export function roundApproximateCoord(value: number): number {
 export function sanitizePostgrestSearch(input: string): string {
   return input.replace(/[,()"\\]/g, ' ').replace(/\s+/g, ' ').trim();
 }
+
+/**
+ * Escapes SQL LIKE wildcards so partial `.ilike()` matching treats user input literally.
+ */
+export function escapeLikePattern(input: string): string {
+  return input.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}

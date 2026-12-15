@@ -17,8 +17,6 @@ CareLink (built on the AidBridge architecture) helps NGOs, food banks, shelters,
 | Password | `12345678` |
 | Role | `Owner` |
 
-> **Note:** If Vercel Authentication is enabled on the team preview/production domain, sign in to Vercel or request a share link, or ask the repo owner to set Vercel Deployment Protection to **Only Preview Deployments**.
-
 ---
 
 ## Screenshots
